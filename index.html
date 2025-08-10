@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Snack Shop Break-even — Bengaluru</title>
+<style>
+  :root{
+    --bg:#0f172a;        /* slate-900 */
+    --panel:#111827;     /* gray-900 */
+    --muted:#94a3b8;     /* slate-400 */
+    --ink:#e5e7eb;       /* gray-200 */
+    --accent:#22c55e;    /* green-500 */
+    --accent-2:#38bdf8;  /* sky-400 */
+    --card:#0b1220;      /* deep */
+    --chip:#1f2937;      /* gray-800 */
+    --danger:#ef4444;
+    --border:#1f2937;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:linear-gradient(180deg, var(--bg), #0b1022);
+    color:var(--ink);
+    font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  }
+  .container{max-width:1100px;margin:24px auto 120px;padding:0 16px}
+  h1{font-size:26px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+  .card{
+    background:linear-gradient(180deg, var(--panel), #0b1324);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+  }
+  .input{display:flex;flex-direction:column;gap:6px}
+  .input label{font-size:13px;color:var(--muted)}
+  .input input{
+    background:#0b1220;border:1px solid #1f2937;color:var(--ink);
+    border-radius:10px;padding:12px 12px;font-size:15px;outline:none;
+  }
+  .input input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+  .row{grid-column:span 12}
+  @media (min-width:720px){
+    .col-4{grid-column:span 4}
+    .col-6{grid-column:span 6}
+    .col-8{grid-column:span 8}
+    .col-12{grid-column:span 12}
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    background:var(--chip);border:1px solid var(--border);color:var(--ink);
+    padding:8px 10px;border-radius:24px;font-size:13px
+  }
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  thead th{
+    text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:0 8px 6px
+  }
+  tbody td{
+    background:#0b1220;border:1px solid var(--border);padding:10px 8px;
+    vertical-align:middle
+  }
+  tbody tr td:first-child{border-radius:10px 0 0 10px}
+  tbody tr td:last-child{border-radius:0 10px 10px 0}
+  tbody input{
+    width:100%;border:1px solid #1f2937;background:#0b1323;color:var(--ink);
+    border-radius:8px;padding:8px 10px;font-size:14px;outline:none
+  }
+  tfoot td{
+    color:#d1d5db;padding:6px 8px
+  }
+  .muted{color:var(--muted)}
+  .kpi{
+    display:flex;gap:14px;flex-wrap:wrap;margin-top:8px
+  }
+  .k{flex:1 1 180px;background:var(--card);border:1px solid var(--border);
+     padding:14px;border-radius:12px}
+  .k .label{font-size:12px;color:var(--muted)}
+  .k .value{font-size:20px;font-weight:700;margin-top:4px}
+  .btnbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{
+    background:#111827;border:1px solid #1f2937;color:#e5e7eb;
+    padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer
+  }
+  button.primary{background:var(--accent);border-color:transparent;color:#0b1220}
+  button.ghost{background:transparent;border:1px dashed #334155;color:#cbd5e1}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* Sticky bottom data card */
+  .bottom-card{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(9,13,25,.9);backdrop-filter:blur(8px);
+    border-top:1px solid var(--border)
+  }
+  .bottom-content{
+    max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between
+  }
+  .pill{
+    background:#0b1220;border:1px solid var(--border);padding:10px 14px;border-radius:999px
+  }
+  .pill strong{font-size:18px}
+  .ok{color:var(--accent)}
+  .warn{color:#f59e0b}
+  .bad{color:var(--danger)}
+  .fade{color:var(--muted)}
+  .tiny{font-size:12px}
+  .link{color:var(--accent-2);text-decoration:none}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Snack Shop Break-even — Bengaluru</h1>
+    <p class="sub">Fill the blue fields. The **bottom card** shows your daily sales target & items/day in real time.</p>
+
+    <!-- Inputs -->
+    <div class="grid">
+      <div class="card col-8">
+        <div class="grid">
+          <div class="input col-6">
+            <label>Rent (₹/month)</label>
+            <input id="rent" type="number" value="25000" min="0" step="1000">
+          </div>
+          <div class="input col-6">
+            <label>Staff (₹/month)</label>
+            <input id="staff" type="number" value="35000" min="0" step="1000">
+          </div>
+          <div class="input col-6">
+            <label>Utilities & misc (₹/month)</label>
+            <input id="utilities" type="number" value="26000" min="0" step="500">
+          </div>
+          <div class="input col-6">
+            <label>Other fixed costs (₹/month)</label>
+            <input id="otherFixed" type="number" value="0" min="0" step="500">
+          </div>
+          <div class="input col-4">
+            <label>Days open per month</label>
+            <input id="days" type="number" value="30" min="1" step="1">
+          </div>
+          <div class="input col-4">
+            <label>Hours open per day (for items/hour calc)</label>
+            <input id="hours" type="number" value="12" min="1" step="1">
+          </div>
+          <div class="input col-4">
+            <label>Avg bill ₹ (manual)</label>
+            <input id="avgBillManual" type="number" value="35" min="1" step="1">
+          </div>
+          <div class="input col-4">
+            <label>Contribution margin % (manual)</label>
+            <input id="marginManual" type="number" value="62" min="1" max="99" step="1">
+          </div>
+          <div class="input col-4">
+            <label>Conservative margin %</label>
+            <input id="marginCons" type="number" value="50" min="1" max="99" step="1">
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="k">
+            <div class="label">Fixed cost / month</div>
+            <div id="fixedCost" class="value">—</div>
+          </div>
+          <div class="k">
+            <div class="label">Weighted avg bill (from menu)</div>
+            <div id="waBill" class="value">—</div>
+          </div>
+          <div class="k">
+            <div class="label">Weighted margin (from menu)</div>
+            <div id="waMargin" class="value">—</div>
+          </div>
+        </div>
+        <div class="btnbar">
+          <button class="primary" id="reset">Reset to defaults</button>
+          <button class="ghost" id="sample">Fill sample menu qty</button>
+          <span class="hint">Tip: if you don’t use the menu table, the tool uses your manual Avg Bill & Margin.</span>
+        </div>
+      </div>
+
+      <!-- Quick help -->
+      <div class="card col-4">
+        <div class="chips">
+          <span class="chip">Target CM% for snacks: 60–65%</span>
+          <span class="chip">Delivery apps cut margin — adjust down</span>
+          <span class="chip">Track items/hour at peak</span>
+        </div>
+        <p class="hint" style="margin-top:12px">
+          Contribution margin = Selling price − (Food + Packaging).  
+          Break-even uses <em>weighted</em> margin & bill if you fill the menu quantities.
+        </p>
+      </div>
+    </div>
+
+    <!-- Menu mix -->
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin:0 0 10px">Menu mix (optional)</h3>
+      <div class="hint">Edit Price/Cost/Qty. Totals & margins calculate automatically.</div>
+      <div style="overflow-x:auto;margin-top:10px">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price ₹</th>
+              <th>Food cost ₹</th>
+              <th>Daily Qty</th>
+              <th>Revenue ₹</th>
+              <th>Food cost total ₹</th>
+              <th>Contribution ₹</th>
+              <th>Margin %</th>
+            </tr>
+          </thead>
+          <tbody id="menuBody">
+            <!-- rows injected by JS -->
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="muted">Totals</td>
+              <td id="totQty">0</td>
+              <td id="totRev">₹0</td>
+              <td id="totCost">₹0</td>
+              <td id="totContrib">₹0</td>
+              <td id="totMargin">—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid" style="margin-top:18px">
+      <div class="card col-12">
+        <h3 style="margin:0 0 10px">Break-even</h3>
+        <div class="kpi">
+          <div class="k">
+            <div class="label">BE revenue / month</div>
+            <div id="beMonth" class="value">—</div>
+          </div>
+          <div class="k">
+            <div class="label">BE revenue / day</div>
+            <div id="beDay" class="value">—</div>
+          </div>
+          <div class="k">
+            <div class="label">Items / day (at avg bill)</div>
+            <div id="itemsDay" class="value">—</div>
+          </div>
+          <div class="k">
+            <div class="label">Items / hour</div>
+            <div id="itemsHour" class="value">—</div>
+          </div>
+        </div>
+
+        <h3 style="margin:14px 0 10px">Conservative scenario</h3>
+        <div class="kpi " style="margin-bottom: 200px;">
+          <div class="k">
+            <div class="label">BE revenue / month (conservative)</div>
+            <div id="beMonthCons" class="value">—</div>
+          </div>
+          <div class="k">
+            <div class="label">BE revenue / day (conservative)</div>
+            <div id="beDayCons" class="value">—</div>
+          </div>
+          <div class="k">
+            <div class="label">Items / day (conservative)</div>
+            <div id="itemsDayCons" class="value">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky bottom summary card -->
+  <div class="bottom-card mt-20">
+    <div class="bottom-content">
+      <div class="pill"><span class="tiny fade">Break-even / day</span><br>
+        <strong id="pillBeDay">—</strong>
+      </div>
+      <div class="pill"><span class="tiny fade">Items / day</span><br>
+        <strong id="pillItemsDay">—</strong>
+      </div>
+      <div class="pill"><span class="tiny fade">Items / hour</span><br>
+        <strong id="pillItemsHour" class="ok">—</strong>
+      </div>
+      <div class="tiny fade">Tip: keep items/hour ≥ <span id="hourTarget">10</span> for a ₹35 ticket.</div>
+    </div>
+  </div>
+
+<script>
+  // ---------- Helpers ----------
+  const INR = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 });
+  const INT = new Intl.NumberFormat('en-IN', { maximumFractionDigits:0 });
+
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => {
+    const v = parseFloat($(id).value);
+    return isNaN(v)?0:v;
+  };
+  const pctToDec = (p) => {
+    // allow "62" (percent) or "0.62" (decimal)
+    if (p > 1) return p/100;
+    if (p >= 0 && p <= 1) return p;
+    return 0.62;
+  };
+
+  // ---------- Menu rows ----------
+  const defaultMenu = [
+    { name:'Tea', price:12, cost:3, qty:0 },
+    { name:'Samosa', price:25, cost:10, qty:0 },
+    { name:'Kachori', price:25, cost:10, qty:0 },
+    { name:'Gobi Chilli (half)', price:80, cost:38, qty:0 },
+    { name:'Jalebi (100g)', price:30, cost:12, qty:0 },
+    { name:'Other', price:0, cost:0, qty:0 },
+  ];
+
+  const menuBody = $('menuBody');
+
+  function drawMenu(rows){
+    menuBody.innerHTML = '';
+    rows.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.name}</td>
+        <td><input type="number" step="1" min="0" value="${r.price}" data-idx="${idx}" data-key="price"></td>
+        <td><input type="number" step="1" min="0" value="${r.cost}" data-idx="${idx}" data-key="cost"></td>
+        <td><input type="number" step="1" min="0" value="${r.qty}" data-idx="${idx}" data-key="qty"></td>
+        <td class="rev">₹0</td>
+        <td class="cost">₹0</td>
+        <td class="contrib">₹0</td>
+        <td class="margin">—</td>
+      `;
+      menuBody.appendChild(tr);
+    });
+
+    // Attach listeners
+    menuBody.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        const i = +e.target.dataset.idx;
+        const key = e.target.dataset.key;
+        const val = parseFloat(e.target.value) || 0;
+        menu[i][key] = val;
+        calc();
+      });
+    });
+  }
+
+  let menu = JSON.parse(JSON.stringify(defaultMenu));
+  drawMenu(menu);
+
+  // ---------- Calc ----------
+  function calc(){
+    // Totals from menu
+    let totQty=0, totRev=0, totCost=0;
+    [...menuBody.children].forEach((tr, i)=>{
+      const m = menu[i];
+      const rev = m.price * m.qty;
+      const cst = m.cost * m.qty;
+      const ctr = rev - cst;
+      const mgn = rev>0 ? ctr/rev : null;
+
+      tr.querySelector('.rev').textContent = INR.format(rev||0);
+      tr.querySelector('.cost').textContent = INR.format(cst||0);
+      tr.querySelector('.contrib').textContent = INR.format(ctr||0);
+      tr.querySelector('.margin').textContent = mgn!=null ? (mgn*100).toFixed(2)+'%' : '—';
+
+      totQty += m.qty;
+      totRev += rev;
+      totCost += cst;
+    });
+
+    $('totQty').textContent = INT.format(totQty||0);
+    $('totRev').textContent = INR.format(totRev||0);
+    $('totCost').textContent = INR.format(totCost||0);
+    $('totContrib').textContent = INR.format((totRev - totCost)||0);
+    $('totMargin').textContent = totRev>0 ? ((1 - (totCost/totRev))*100).toFixed(2)+'%' : '—';
+
+    // Weighted bill & margin (from menu if qty>0, else manual)
+    const waBill = totQty>0 ? (totRev / totQty) : num('avgBillManual');
+    const waMarginDec = totRev>0 ? (1 - (totCost / totRev)) : pctToDec(num('marginManual'));
+
+    $('waBill').textContent = INR.format(waBill||0);
+    $('waMargin').textContent = (waMarginDec*100).toFixed(2)+'%';
+
+    // Fixed cost
+    const fixed = num('rent') + num('staff') + num('utilities') + num('otherFixed');
+    $('fixedCost').textContent = INR.format(fixed||0);
+
+    // Break-even
+    const days = Math.max(1, Math.floor(num('days')||30));
+    const hours = Math.max(1, Math.floor(num('hours')||12));
+
+    const beMonth = waMarginDec>0 ? fixed / waMarginDec : 0;
+    const beDay = beMonth / days;
+    const itemsDay = waBill>0 ? beDay / waBill : 0;
+    const itemsHour = itemsDay / hours;
+
+    $('beMonth').textContent = INR.format(Math.round(beMonth)||0);
+    $('beDay').textContent = INR.format(Math.round(beDay)||0);
+    $('itemsDay').textContent = INT.format(Math.round(itemsDay)||0);
+    $('itemsHour').textContent = INT.format(Math.max(0, Math.round(itemsHour))||0);
+
+    // Conservative
+    const consMgn = pctToDec(num('marginCons'));
+    const beMonthC = consMgn>0 ? fixed / consMgn : 0;
+    const beDayC = beMonthC / days;
+    const itemsDayC = (totQty>0 ? waBill : num('avgBillManual'))>0 ? beDayC / (totQty>0 ? waBill : num('avgBillManual')) : 0;
+
+    $('beMonthCons').textContent = INR.format(Math.round(beMonthC)||0);
+    $('beDayCons').textContent = INR.format(Math.round(beDayC)||0);
+    $('itemsDayCons').textContent = INT.format(Math.round(itemsDayC)||0);
+
+    // Bottom pill updates
+    $('pillBeDay').textContent = INR.format(Math.round(beDay)||0);
+    $('pillItemsDay').textContent = INT.format(Math.round(itemsDay)||0);
+    $('pillItemsHour').textContent = INT.format(Math.max(0, Math.round(itemsHour))||0);
+
+    // Color code items/hour
+    const pill = $('pillItemsHour');
+    pill.classList.remove('ok','warn','bad');
+    if (itemsHour >= 12) pill.classList.add('ok');
+    else if (itemsHour >= 8) pill.classList.add('warn');
+    else pill.classList.add('bad');
+
+    // Hour target hint (rough: 10 items/hr for ₹35 avg, 12 hrs)
+    $('hourTarget').textContent = '10';
+  }
+
+  // Bind inputs
+  ['rent','staff','utilities','otherFixed','days','hours','avgBillManual','marginManual','marginCons']
+    .forEach(id => $(id).addEventListener('input', calc));
+
+  // Buttons
+  $('reset').addEventListener('click', ()=>{
+    $('rent').value = 25000;
+    $('staff').value = 35000;
+    $('utilities').value = 26000;
+    $('otherFixed').value = 0;
+    $('days').value = 30;
+    $('hours').value = 12;
+    $('avgBillManual').value = 35;
+    $('marginManual').value = 62;
+    $('marginCons').value = 50;
+    menu = JSON.parse(JSON.stringify(defaultMenu));
+    drawMenu(menu);
+    calc();
+  });
+
+  $('sample').addEventListener('click', ()=>{
+    // A simple sample mix to show weighted calcs
+    const sample = [
+      { name:'Tea', qty:120 },
+      { name:'Samosa', qty:80 },
+      { name:'Kachori', qty:60 },
+      { name:'Gobi Chilli (half)', qty:25 },
+      { name:'Jalebi (100g)', qty:40 },
+      { name:'Other', qty:10 },
+    ];
+    menu.forEach(m=>{
+      const f = sample.find(s=>s.name===m.name);
+      m.qty = f ? f.qty : 0;
+    });
+    drawMenu(menu);
+    calc();
+  });
+
+  // First render
+  calc();
+</script>
+</body>
+</html>
